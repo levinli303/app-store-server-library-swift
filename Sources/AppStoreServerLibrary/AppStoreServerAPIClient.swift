@@ -6,6 +6,7 @@ import JWTKit
 import AsyncHTTPClient
 import NIOHTTP1
 import NIOFoundationCompat
+import NIOCore
 
 public actor AppStoreServerAPIClient: Sendable {
 
@@ -25,7 +26,8 @@ public actor AppStoreServerAPIClient: Sendable {
     private let issuerId: String
     private let bundleId: String
     private let url: String
-    private let client: HTTPClient = .shared
+    private let client: HTTPClient
+    private let timeout: TimeAmount
     // For testing purposes
     private var executeRequestOverride: (@Sendable (HTTPClientRequest, Data?) async throws -> HTTPClientResponse)?
 
@@ -35,7 +37,7 @@ public actor AppStoreServerAPIClient: Sendable {
     ///- Parameter issuerId: Your issuer ID from the Keys page in App Store Connect
     ///- Parameter bundleId: Your app’s bundle ID
     ///- Parameter environment: The environment to target
-    public init(signingKey: String, keyId: String, issuerId: String, bundleId: String, environment: AppStoreEnvironment) throws {
+    public init(signingKey: String, keyId: String, issuerId: String, bundleId: String, environment: AppStoreEnvironment, httpClient: HTTPClient, timeout: TimeAmount) throws {
         self.signingKey = try P256.Signing.PrivateKey(pemRepresentation: signingKey)
         self.keyId = keyId
         self.issuerId = issuerId
@@ -54,6 +56,8 @@ public actor AppStoreServerAPIClient: Sendable {
             self.url = AppStoreServerAPIClient.sandboxUrl
             break
         }
+        self.client = httpClient
+        self.timeout = timeout
     }
 
     // Test helper method to set request override
@@ -145,7 +149,7 @@ public actor AppStoreServerAPIClient: Sendable {
         if let override = executeRequestOverride {
             return try await override(urlRequest, requestBody)
         }
-        return try await self.client.execute(urlRequest, timeout: .seconds(30))
+        return try await self.client.execute(urlRequest, timeout: timeout)
     }
     
     private func makeRequestWithResponseBody<T: Encodable, R: Decodable>(path: String, method: HTTPMethod, queryParameters: [String: [String]], body: T?) async -> APIResult<R> {

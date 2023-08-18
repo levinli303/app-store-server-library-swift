@@ -6,6 +6,7 @@ import SwiftASN1
 import JWTKit
 import Crypto
 import AsyncHTTPClient
+import NIOCore
 import NIOFoundationCompat
 
 actor ChainVerifier {
@@ -20,10 +21,10 @@ actor ChainVerifier {
     private let requester: Requester
     private var verifiedPublicKeyCache: [CacheKey: CacheValue]
     
-    init(rootCertificates: [Data]) throws {
+    init(rootCertificates: [Data], httpClient: HTTPClient, timeout: TimeAmount) throws {
         let parsedCertificates = try rootCertificates.map { try Certificate(derEncoded: [UInt8]($0)) }
         self.store = CertificateStore(parsedCertificates)
-        self.requester = Requester()
+        self.requester = Requester(httpClient: httpClient, timeout: timeout)
         self.verifiedPublicKeyCache = [:]
     }
     
@@ -191,7 +192,13 @@ final class Requester: OCSPRequester {
 
     static let OCSP_NETWORK_REQUEST_FAILED = "OCSP_NETWORK_REQUEST_FAILED"
 
-    private let client: HTTPClient = .shared
+    private let client: HTTPClient
+    private let timeout: TimeAmount
+
+    init(httpClient: HTTPClient, timeout: TimeAmount) {
+        self.client = httpClient
+        self.timeout = timeout
+    }
 
     func query(request: [UInt8], uri: String) async -> X509.OCSPRequesterQueryResult {
         do {
@@ -199,7 +206,7 @@ final class Requester: OCSPRequester {
             urlRequest.method = .POST
             urlRequest.headers.add(name: "Content-Type", value: "application/ocsp-request")
             urlRequest.body = .bytes(request)
-            let response = try await client.execute(urlRequest, timeout: .seconds(30))
+            let response = try await client.execute(urlRequest, timeout: timeout)
 
             // Check status code
             guard response.status.code == 200 else {

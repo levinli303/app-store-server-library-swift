@@ -684,7 +684,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
     public func testXcodeEnvironmentForAppStoreServerAPIClient() async throws {
         let key = getSigningKey()
         do {
-            let client = try AppStoreServerAPIClient(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "com.example", environment: AppStoreEnvironment.xcode)
+            let client = try AppStoreServerAPIClient(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "com.example", environment: AppStoreEnvironment.xcode, httpClient: .shared, timeout: .seconds(30))
             XCTAssertTrue(false)
             return
         } catch (let e) {
@@ -982,7 +982,7 @@ final class AppStoreServerAPIClientTests: XCTestCase {
 
     private func getAppStoreServerAPIClient(_ body: String, _ status: HTTPResponseStatus, _ requestVerifier: RequestVerifier?) async throws -> AppStoreServerAPIClient {
         let key = getSigningKey()
-        let client = try AppStoreServerAPIClient(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "com.example", environment: AppStoreEnvironment.localTesting)
+        let client = try AppStoreServerAPIClient(signingKey: key, keyId: "keyId", issuerId: "issuerId", bundleId: "com.example", environment: AppStoreEnvironment.localTesting, httpClient: .shared, timeout: .seconds(30))
         await client.setExecuteRequestOverride { request, requestBody in
             try requestVerifier.map { try $0(request, requestBody) }
             let headers = [("Content-Type", "application/json")]
