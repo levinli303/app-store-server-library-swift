@@ -6,6 +6,7 @@ import SwiftASN1
 import JWTKit
 import Crypto
 import AsyncHTTPClient
+import NIOCore
 import NIOFoundationCompat
 
 actor ChainVerifier {
@@ -20,10 +21,10 @@ actor ChainVerifier {
     private let requester: Requester
     private var verifiedPublicKeyCache: [CacheKey: CacheValue]
     
-    init(rootCertificates: [Data]) throws {
+    init(rootCertificates: [Data], httpClient: HTTPClient, timeout: TimeAmount) throws {
         let parsedCertificates = try rootCertificates.map { try Certificate(derEncoded: [UInt8]($0)) }
         self.store = CertificateStore(parsedCertificates)
-        self.requester = Requester()
+        self.requester = Requester(httpClient: httpClient, timeout: timeout)
         self.verifiedPublicKeyCache = [:]
     }
     
@@ -181,11 +182,13 @@ final class AppStoreOIDPolicy: VerifierPolicy {
 }
 
 final class Requester: OCSPRequester {
-    
+
     private let client: HTTPClient
-    
-    init() {
-        self.client = .init()
+    private let timeout: TimeAmount
+
+    init(httpClient: HTTPClient, timeout: TimeAmount) {
+        self.client = httpClient
+        self.timeout = timeout
     }
 
     func query(request: [UInt8], uri: String) async -> X509.OCSPRequesterQueryResult {
@@ -194,7 +197,7 @@ final class Requester: OCSPRequester {
             urlRequest.method = .POST
             urlRequest.headers.add(name: "Content-Type", value: "application/ocsp-request")
             urlRequest.body = .bytes(request)
-            let response = try await client.execute(urlRequest, timeout: .seconds(30))
+            let response = try await client.execute(urlRequest, timeout: timeout)
             var body = try await response.body.collect(upTo: 1024 * 1024)
             guard let data = body.readData(length: body.readableBytes) else {
                 throw OCSPFetchError()
@@ -203,10 +206,6 @@ final class Requester: OCSPRequester {
         } catch {
             return .terminalError(error)
         }
-    }
-    
-    deinit {
-        try? self.client.syncShutdown()
     }
     
     private struct OCSPFetchError: Error {}
