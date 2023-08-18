@@ -6,6 +6,7 @@ import JWTKit
 import AsyncHTTPClient
 import NIOHTTP1
 import NIOFoundationCompat
+import NIOCore
 
 public class AppStoreServerAPIClient {
 
@@ -26,13 +27,14 @@ public class AppStoreServerAPIClient {
     private let bundleId: String
     private let url: String
     private let client: HTTPClient
+    private let timeout: TimeAmount
     ///Create an App Store Server API client
     ///
     ///- Parameter signingKey: Your private key downloaded from App Store Connect
     ///- Parameter issuerId: Your issuer ID from the Keys page in App Store Connect
     ///- Parameter bundleId: Your app’s bundle ID
     ///- Parameter environment: The environment to target
-    public init(signingKey: String, keyId: String, issuerId: String, bundleId: String, environment: AppStoreEnvironment) throws {
+    public init(signingKey: String, keyId: String, issuerId: String, bundleId: String, environment: AppStoreEnvironment, httpClient: HTTPClient, timeout: TimeAmount) throws {
         self.signingKey = try P256.Signing.PrivateKey(pemRepresentation: signingKey)
         self.keyId = keyId
         self.issuerId = issuerId
@@ -50,11 +52,8 @@ public class AppStoreServerAPIClient {
             self.url = AppStoreServerAPIClient.sandboxUrl
             break
         }
-        self.client = .init()
-    }
-    
-    deinit {
-        try? self.client.syncShutdown()
+        self.client = httpClient
+        self.timeout = timeout
     }
     
     private func makeRequest<T: Encodable>(path: String, method: HTTPMethod, queryParameters: [String: [String]], body: T?) async -> APIResult<Data> {
@@ -112,7 +111,7 @@ public class AppStoreServerAPIClient {
     
     // requestBody passed for testing purposes
     internal func executeRequest(_ urlRequest: HTTPClientRequest, _ requestBody: Data?) async throws -> HTTPClientResponse {
-        return try await self.client.execute(urlRequest, timeout: .seconds(30))
+        return try await self.client.execute(urlRequest, timeout: timeout)
     }
     
     private func makeRequestWithResponseBody<T: Encodable, R: Decodable>(path: String, method: HTTPMethod, queryParameters: [String: [String]], body: T?) async -> APIResult<R> {
