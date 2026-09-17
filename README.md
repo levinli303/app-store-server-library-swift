@@ -1,5 +1,5 @@
 # Apple App Store Server Swift Library
-The Swift server library for the [App Store Server API](https://developer.apple.com/documentation/appstoreserverapi), [App Store Server Notifications](https://developer.apple.com/documentation/appstoreservernotifications), and the [Retention Messaging API](https://developer.apple.com/documentation/retentionmessaging). Also available in [Java](https://github.com/apple/app-store-server-library-java), [Python](https://github.com/apple/app-store-server-library-python), and [Node.js](https://github.com/apple/app-store-server-library-node).
+The Swift server library for the [App Store Server API](https://developer.apple.com/documentation/appstoreserverapi), [App Store Server Notifications](https://developer.apple.com/documentation/appstoreservernotifications), the [Retention Messaging API](https://developer.apple.com/documentation/retentionmessaging), and [Advanced Commerce API](https://developer.apple.com/documentation/AdvancedCommerceAPI). Also available in [Java](https://github.com/apple/app-store-server-library-java), [Python](https://github.com/apple/app-store-server-library-python), and [Node.js](https://github.com/apple/app-store-server-library-node).
 
 ## Table of Contents
 1. [Installation](#installation)
@@ -11,12 +11,13 @@ The Swift server library for the [App Store Server API](https://developer.apple.
 
 ### Requirements
 
-- Swift 6
+- Swift 6 or later (Swift 6.1 for swift-crypto 4.5.2).
+- swift-crypto 4.x, resolved automatically by Swift Package Manager.
 
 ### Swift Package Manager
 Add the following dependency
 ```swift
-.package(url: "https://github.com/apple/app-store-server-library-swift.git", .upToNextMinor(from: "5.0.0")),
+.package(url: "https://github.com/apple/app-store-server-library-swift.git", .upToNextMinor(from: "6.0.0")),
 ```
 
 ## Documentation

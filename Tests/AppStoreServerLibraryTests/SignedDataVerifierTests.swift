@@ -253,7 +253,7 @@ final class SignedDataVerifierTests: XCTestCase {
     }
     
     private func getChainVerifier(base64EncodedRootCertificate: String) -> ChainVerifier {
-        return try! ChainVerifier(rootCertificates: [Data(base64Encoded: base64EncodedRootCertificate)!], httpClient: HTTPClient(eventLoopGroupProvider: .singleton), timeout: .seconds(60))
+        return try! ChainVerifier(rootCertificates: [Data(base64Encoded: base64EncodedRootCertificate)!], httpClient: .shared, timeout: .seconds(60))
     }
     
     struct DateOverrideChainVerifier {
@@ -266,7 +266,7 @@ final class SignedDataVerifierTests: XCTestCase {
             self.expectation = XCTestExpectation()
             self.expectation.assertForOverFulfill = true
             self.expectation.expectedFulfillmentCount = expectedCalls
-            guard let chainVerifier = try? ChainVerifier(rootCertificates: [Data(base64Encoded: base64EncodedRootCertificate)!])
+            guard let chainVerifier = try? ChainVerifier(rootCertificates: [Data(base64Encoded: base64EncodedRootCertificate)!], httpClient: .shared, timeout: .seconds(60))
             else { return nil }
             
             self.chainVerifier = chainVerifier

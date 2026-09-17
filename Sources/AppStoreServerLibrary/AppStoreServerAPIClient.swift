@@ -15,9 +15,9 @@ public actor AppStoreServerAPIClient: Sendable {
         case invalidEnvironment
     }
     
-    private static let userAgent = "app-store-server-library/swift/5.0.0"
-    private static let productionUrl = "https://api.storekit.itunes.apple.com"
-    private static let sandboxUrl = "https://api.storekit-sandbox.itunes.apple.com"
+    private static let userAgent = "app-store-server-library/swift/6.0.0"
+    private static let productionUrl = "https://api.storekit.apple.com"
+    private static let sandboxUrl = "https://api.storekit-sandbox.apple.com"
     private static let localTestingUrl = "https://local-testing-base-url"
     private static let appStoreConnectAudience = "appstoreconnect-v1"
     
@@ -221,11 +221,11 @@ public actor AppStoreServerAPIClient: Sendable {
     }
     
     ///Get the statuses for all of a customer’s auto-renewable subscriptions in your app.
-    ///- Parameter transactionId: The identifier of a transaction that belongs to the customer, and which may be an original transaction identifier.
+    ///- Parameter anyTransactionId: Any transactionId, originalTransactionId, or appTransactionId that belongs to the customer for your app.
     ///- Parameter status: An optional filter that indicates the status of subscriptions to include in the response. Your query may specify more than one status query parameter.
     ///- Returns: A response that contains status information for all of a customer’s auto-renewable subscriptions in your app, or information about the failure
     ///[Get All Subscription Statuses](https://developer.apple.com/documentation/appstoreserverapi/get_all_subscription_statuses)
-    public func getAllSubscriptionStatuses(transactionId: String, status: [Status]? = nil) async -> APIResult<StatusResponse> {
+    public func getAllSubscriptionStatuses(anyTransactionId: String, status: [Status]? = nil) async -> APIResult<StatusResponse> {
         let request: String? = nil
         var queryParams: [String: [String]] = [:]
         if let innerStatus = status {
@@ -234,23 +234,23 @@ public actor AppStoreServerAPIClient: Sendable {
             }
         }
 
-        return await makeRequestWithResponseBody(path: "/inApps/v1/subscriptions/" + transactionId, method: .GET, queryParameters: queryParams, body: request)
+        return await makeRequestWithResponseBody(path: "/inApps/v1/subscriptions/" + anyTransactionId, method: .GET, queryParameters: queryParams, body: request)
     }
     
     ///Get a paginated list of all of a customer’s refunded in-app purchases for your app.
     ///
-    ///- Parameter transactionId: The identifier of a transaction that belongs to the customer, and which may be an original transaction identifier.
+    ///- Parameter anyTransactionId: Any transactionId, originalTransactionId, or appTransactionId that belongs to the customer for your app.
     ///- Parameter revision:      A token you provide to get the next set of up to 20 transactions. All responses include a revision token. Use the revision token from the previous RefundHistoryResponse.
     ///- Returns: A response that contains status information for all of a customer’s auto-renewable subscriptions in your app, or information about the failure
     ///[Get Refund History](https://developer.apple.com/documentation/appstoreserverapi/get_refund_history)
-    public func getRefundHistory(transactionId: String, revision: String?) async -> APIResult<RefundHistoryResponse> {
+    public func getRefundHistory(anyTransactionId: String, revision: String?) async -> APIResult<RefundHistoryResponse> {
         let request: String? = nil
         var queryParams: [String: [String]] = [:]
         if let innerRevision = revision {
             queryParams["revision"] = [innerRevision]
         }
-        
-        return await makeRequestWithResponseBody(path: "/inApps/v2/refund/lookup/" + transactionId, method: .GET, queryParameters: queryParams, body: request)
+
+        return await makeRequestWithResponseBody(path: "/inApps/v2/refund/lookup/" + anyTransactionId, method: .GET, queryParameters: queryParams, body: request)
     }
     
     ///Checks whether a renewal date extension request completed, and provides the final count of successful or failed extensions.
@@ -274,20 +274,20 @@ public actor AppStoreServerAPIClient: Sendable {
         return await makeRequestWithResponseBody(path: "/inApps/v1/notifications/test/" + testNotificationToken, method: .GET, queryParameters: [:], body: request)
     }
     
-    ///See `getTransactionHistory(transactionId: String, revision: String?, transactionHistoryRequest: TransactionHistoryRequest, version: GetTransactionHistoryVersion)`
+    ///See `getTransactionHistory(anyTransactionId: String, revision: String?, transactionHistoryRequest: TransactionHistoryRequest, version: GetTransactionHistoryVersion)`
     @available(*, deprecated)
-    public func getTransactionHistory(transactionId: String, revision: String?, transactionHistoryRequest: TransactionHistoryRequest) async -> APIResult<HistoryResponse> {
-        return await self.getTransactionHistory(transactionId: transactionId, revision: revision, transactionHistoryRequest: transactionHistoryRequest, version: .v1)
+    public func getTransactionHistory(anyTransactionId: String, revision: String?, transactionHistoryRequest: TransactionHistoryRequest) async -> APIResult<HistoryResponse> {
+        return await self.getTransactionHistory(anyTransactionId: anyTransactionId, revision: revision, transactionHistoryRequest: transactionHistoryRequest, version: .v1)
     }
-    
+
     ///Get a customer’s in-app purchase transaction history for your app.
     ///
-    ///- Parameter transactionId: The identifier of a transaction that belongs to the customer, and which may be an original transaction identifier.
+    ///- Parameter anyTransactionId: Any transactionId, originalTransactionId, or appTransactionId that belongs to the customer for your app.
     ///- Parameter revision:      A token you provide to get the next set of up to 20 transactions. All responses include a revision token. Note: For requests that use the revision token, include the same query parameters from the initial request. Use the revision token from the previous HistoryResponse.
     ///- Parameter version:      The version of the Get Transaction History endpoint to use. V2 is recommended.
     ///- Returns: A response that contains the customer’s transaction history for an app, or information about the failure
     ///[Get Transaction History](https://developer.apple.com/documentation/appstoreserverapi/get_transaction_history)
-    public func getTransactionHistory(transactionId: String, revision: String?, transactionHistoryRequest: TransactionHistoryRequest, version: GetTransactionHistoryVersion) async -> APIResult<HistoryResponse> {
+    public func getTransactionHistory(anyTransactionId: String, revision: String?, transactionHistoryRequest: TransactionHistoryRequest, version: GetTransactionHistoryVersion) async -> APIResult<HistoryResponse> {
         let request: String? = nil
         var queryParams: [String: [String]] = [:]
         if let innerRevision = revision {
@@ -319,7 +319,7 @@ public actor AppStoreServerAPIClient: Sendable {
         if let innerRevoked = transactionHistoryRequest.revoked {
             queryParams["revoked"] = [String(innerRevoked)]
         }
-        return await makeRequestWithResponseBody(path: "/inApps/" + version.rawValue + "/history/" + transactionId, method: .GET, queryParameters: queryParams, body: request)
+        return await makeRequestWithResponseBody(path: "/inApps/" + version.rawValue + "/history/" + anyTransactionId, method: .GET, queryParameters: queryParams, body: request)
     }
 
     ///Get information about a single transaction for your app.
@@ -399,10 +399,15 @@ public actor AppStoreServerAPIClient: Sendable {
     ///
     ///- Parameter imageIdentifier: A UUID you provide to uniquely identify the image you upload.
     ///- Parameter image: The image file to upload.
+    ///- Parameter imageSize: The size of the image you upload.
     ///- Returns: Success, or information about the failure
     ///[Upload Image](https://developer.apple.com/documentation/retentionmessaging/upload-image)
-    public func uploadImage(imageIdentifier: UUID, image: Data) async -> APIResult<Void> {
-        return await makeRequestWithoutResponseBody(path: "/inApps/v1/messaging/image/" + imageIdentifier.uuidString, method: .PUT, queryParameters: [:], body: image, contentType: "image/png")
+    public func uploadImage(imageIdentifier: UUID, image: Data, imageSize: ImageSize? = nil) async -> APIResult<Void> {
+        var queryParams: [String: [String]] = [:]
+        if let imageSize = imageSize {
+            queryParams["imageSize"] = [imageSize.rawValue]
+        }
+        return await makeRequestWithoutResponseBody(path: "/inApps/v1/messaging/image/" + imageIdentifier.uuidString, method: .PUT, queryParameters: queryParams, body: image, contentType: "image/png")
     }
 
     ///Delete a previously uploaded image.
@@ -475,13 +480,80 @@ public actor AppStoreServerAPIClient: Sendable {
         return await makeRequestWithoutResponseBody(path: "/inApps/v1/messaging/default/" + productId + "/" + locale, method: .DELETE, queryParameters: [:], body: request)
     }
 
+    ///Gets the default message for a specific product in a specific locale, if it’s configured.
+    ///
+    ///- Parameter productId: The product identifier of the message.
+    ///- Parameter locale: The locale of the message.
+    ///- Returns: The response body that contains the default configuration information.
+    ///[Get Default Message](https://developer.apple.com/documentation/retentionmessaging/get-default-message)
+    public func getDefaultMessage(productId: String, locale: String) async -> APIResult<DefaultConfigurationResponse> {
+        let request: String? = nil
+        return await makeRequestWithResponseBody(path: "/inApps/v1/messaging/default/" + productId + "/" + locale, method: .GET, queryParameters: [:], body: request)
+    }
+
+    ///Configures the URL for your Get Retention Message endpoint in the sandbox and production environments.
+    ///
+    ///- Parameter realtimeUrlRequest: he request body that includes your endpoint’s URL.
+    ///- Returns: Success, or information about the failure
+    ///[Configure Realtime URL](https://developer.apple.com/documentation/retentionmessaging/configure-realtime-url)
+    public func configureRealtimeURL(realtimeUrlRequest: RealtimeUrlRequest) async -> APIResult<Void> {
+        return await makeRequestWithoutResponseBody(path: "/inApps/v1/messaging/realtime/url", method: .PUT, queryParameters: [:], body: realtimeUrlRequest)
+    }
+
+    ///Deletes the URL for your Get Retention Message endpoint, in the sandbox or production environments.
+    ///
+    ///- Returns: Success, or information about the failure
+    ///[Delete Realtime URL](https://developer.apple.com/documentation/retentionmessaging/delete-realtime-url)
+    public func deleteRealtimeURL() async -> APIResult<Void> {
+        let request: String? = nil
+        return await makeRequestWithoutResponseBody(path: "/inApps/v1/messaging/realtime/url", method: .DELETE, queryParameters: [:], body: request)
+    }
+
+    ///GGets the URL for real-time messages that points to your Get Retention Message endpoint, which you previously configured.
+    ///
+    ///- Returns: The response body that contains the URL for your Get Retention Message endpoint.
+    ///[Get Realtime URL](https://developer.apple.com/documentation/retentionmessaging/get-realtime-url)
+    public func getRealtimeURL() async -> APIResult<RealtimeUrlResponse> {
+        let request: String? = nil
+        return await makeRequestWithResponseBody(path: "/inApps/v1/messaging/realtime/url", method: .GET, queryParameters: [:], body: request)
+    }
+
+    ///Initiates a performance test of your Get Retention Message endpoint in the sandbox environment.
+    ///
+    ///- Parameter performanceTestRequest: The request body which specifies a transaction identifier of an In-App Purchase to use for this test.
+    ///- Returns: The performance test response object.
+    ///[Initiate Performance Test](https://developer.apple.com/documentation/retentionmessaging/initiate-performance-test)
+    public func initiatePerformanceTest(performanceTestRequest: PerformanceTestRequest) async -> APIResult<PerformanceTestResponse> {
+        return await makeRequestWithResponseBody(path: "/inApps/v1/messaging/performanceTest", method: .POST, queryParameters: [:], body: performanceTestRequest)
+    }
+
+    ///Gets the results of the performance test for the specified identifier.
+    ///
+    ///- Parameter requestId: The ID of the performance test to return, which you receive in the PerformanceTestResponse when you call Initiate Performance Test.
+    ///- Returns: An object the API returns that describes the performance test results.
+    ///[Get Performance Test Results](https://developer.apple.com/documentation/retentionmessaging/get-performance-test-results)
+    public func getPerformanceTestResults(requestId: String) async -> APIResult<PerformanceTestResultResponse> {
+        let request: String? = nil
+        return await makeRequestWithResponseBody(path: "/inApps/v1/messaging/performanceTest/result/" + requestId, method: .GET, queryParameters: [:], body: request)
+    }
+
     ///Get a customer's app transaction information for your app.
-    ///- Parameter transactionId: Any originalTransactionId, transactionId or appTransactionId that belongs to the customer for your app.
+    ///- Parameter anyTransactionId: Any transactionId, originalTransactionId, or appTransactionId that belongs to the customer for your app.
     ///- Returns: A response that contains signed app transaction information for a customer.
     ///[Get App Transaction Info](https://developer.apple.com/documentation/appstoreserverapi/get-app-transaction-info)
-    public func getAppTransactionInfo(transactionId: String) async -> APIResult<AppTransactionInfoResponse> {
+    public func getAppTransactionInfo(anyTransactionId: String) async -> APIResult<AppTransactionInfoResponse> {
         let request: String? = nil
-        return await makeRequestWithResponseBody(path: "/inApps/v1/transactions/appTransactions/" + transactionId, method: .GET, queryParameters: [:], body: request)
+        return await makeRequestWithResponseBody(path: "/inApps/v1/transactions/appTransactions/" + anyTransactionId, method: .GET, queryParameters: [:], body: request)
+    }
+
+    ///Notifies the App Store server that your system has finished processing the customer's transaction.
+    ///
+    ///- Parameter transactionId: The transaction identifier of the transaction to mark as finished.
+    ///- Returns: Success, or information about the failure
+    ///[Finish Transaction](https://developer.apple.com/documentation/appstoreserverapi/finish-transaction)
+    public func finishTransaction(transactionId: String) async -> APIResult<Void> {
+        let request: String? = nil
+        return await makeRequestWithoutResponseBody(path: "/inApps/v1/transactions/" + transactionId + "/finish", method: .POST, queryParameters: [:], body: request)
     }
 
     internal struct AppStoreServerAPIJWT: JWTPayload, Equatable {
@@ -750,6 +822,46 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[TransactionIdIsNotOriginalTransactionIdError](https://developer.apple.com/documentation/appstoreserverapi/transactionidisnotoriginaltransactioniderror)
     case transactionIdNotOriginalTransactionId = 4000187
 
+    ///An error the API returns that indicates the performance test request is invalid.
+    ///
+    ///[InvalidPerformanceTestRequestError](https://developer.apple.com/documentation/retentionmessaging/invalidperformancetestrequesterror)
+    case invalidPerformanceTestRequest = 4000211
+
+    ///An error that indicates the request ID is invalid.
+    ///
+    ///[InvalidRequestIdError](https://developer.apple.com/documentation/retentionmessaging/invalidrequestiderror)
+    case invalidRequestId = 4000212
+
+    ///An error that indicates an error with an existing test.
+    ///
+    ///[ExistingPerformanceTestRunError](https://developer.apple.com/documentation/retentionmessaging/existingperformancetestrunerror)
+    case existingPerformanceTestRun = 4000213
+
+    ///An error that indicates the URL is invalid.
+    ///
+    ///[BadRequestRealtimeUrlError](https://developer.apple.com/documentation/retentionmessaging/badrequestrealurltimerror)
+    case badRequestRealtimeUrl = 4000215
+
+    ///An error that indicates the image size provided is invalid.
+    ///
+    ///[BadRequestImageSizeError](https://developer.apple.com/documentation/retentionmessaging/badrequestimagesizeerror)
+    case badRequestImageSize = 4000216
+
+    ///An error that indicates there are too many bullet points.
+    ///
+    ///[BadRequestTooManyBulletPointsError](https://developer.apple.com/documentation/retentionmessaging/badrequesttoomanybulletpointserror)
+    case badRequestTooManyBulletPoints = 4000218
+
+    ///An error that indicates the text for a bullet point is too long.
+    ///
+    ///[BadRequestBulletPointTextTooLongError](https://developer.apple.com/documentation/retentionmessaging/badrequestbulletpointtexttoolongerror)
+    case badRequestBulletPointTextTooLong = 4000219
+
+    ///An error that indicates that no image object is included, but the request indicates that the header should be placed above the image.
+    ///
+    ///[BadRequestAboveImageRequiresAnImageError](https://developer.apple.com/documentation/retentionmessaging/badrequestaboveimagerequiresanimageerror)
+    case badRequestAboveImageRequiresAnImage = 4000224
+
     ///An error that indicates the subscription doesn't qualify for a renewal-date extension due to its subscription state.
     ///
     ///[SubscriptionExtensionIneligibleError](https://developer.apple.com/documentation/appstoreserverapi/subscriptionextensionineligibleerror)
@@ -789,6 +901,11 @@ public enum APIError: Int64, Hashable, Sendable {
     ///
     ///[ImageInUseError](https://developer.apple.com/documentation/retentionmessaging/imageinuseerror)
     case imageInUse = 4030019
+
+    ///An error that indicates that passing a performance test is required before you can set a URL for the production environment.
+    ///
+    ///[ForbiddenNoPassingTestError](https://developer.apple.com/documentation/retentionmessaging/forbiddennopassingtesterror)
+    case forbiddenNoPassingTest = 4030026
 
     ///An error that indicates the App Store account wasn't found.
     ///
@@ -840,11 +957,6 @@ public enum APIError: Int64, Hashable, Sendable {
     ///[TransactionIdNotFoundError](https://developer.apple.com/documentation/appstoreserverapi/transactionidnotfounderror)
     case transactionIdNotFound = 4040010
 
-    ///An error response that indicates an app transaction doesn't exist for the specified customer.
-    ///
-    ///[AppTransactionDoesNotExistError](https://developer.apple.com/documentation/appstoreserverapi/apptransactiondoesnotexisterror)
-    case AppTransactionDoesNotExistError = 4040019
-
     ///An error that indicates the system can't find the image identifier.
     ///
     ///[ImageNotFoundError](https://developer.apple.com/documentation/retentionmessaging/imagenotfounderror)
@@ -854,6 +966,26 @@ public enum APIError: Int64, Hashable, Sendable {
     ///
     ///[MessageNotFoundError](https://developer.apple.com/documentation/retentionmessaging/messagenotfounderror)
     case messageNotFound = 4040015
+
+    ///An error the API returns if the service can't find the specified test run.
+    ///
+    ///[PerformanceTestRunNotFoundError](https://developer.apple.com/documentation/retentionmessaging/performancetestrunnotfounderror)
+    case performanceTestRunNotFound = 4040018
+
+    ///An error response that indicates an app transaction doesn't exist for the specified customer.
+    ///
+    ///[AppTransactionDoesNotExistError](https://developer.apple.com/documentation/appstoreserverapi/apptransactiondoesnotexisterror)
+    case AppTransactionDoesNotExistError = 4040019
+
+    ///An error that indicates a default message isn’t configured.
+    ///
+    ///[DefaultMessageNotFoundError](https://developer.apple.com/documentation/retentionmessaging/defaultmessagenotfounderror)
+    case defaultMessageNotFound = 4040020
+
+    ///An error that indicates that the URL for your endpoint isn’t configured.
+    ///
+    ///[RealtimeUrlNotFoundError](https://developer.apple.com/documentation/retentionmessaging/realtimeurlnotfounderror)
+    case realtimeUrlNotFound = 4040021
 
     ///An error that indicates the image identifier already exists.
     ///
